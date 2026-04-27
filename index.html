@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
+<title>Smart Location Finder</title>
+<meta name="description" content="Free tool to find your exact ZIP code, PIN code, area code, address, and nearby places instantly. Smart Location Finder uses advanced geolocation to pinpoint your exact coordinates." />
+<meta name="keywords" content="find zip code, pin code finder, area code search, address search, my location, nearby places, postal code finder, GPS coordinates, location finder, zip code lookup" />
+<meta name="author" content="Mohammad Faizan Khan" />
+<meta property="og:title" content="Smart Location Finder - Get ZIP & PIN Codes Instantly" />
+<meta property="og:description" content="Find your exact ZIP code, PIN code, area code, address, and nearby places instantly. Free and accurate." />
+<meta property="og:type" content="website" />
+<meta name="robots" content="index, follow" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand: #1b8a85;
+    --brand-hover: #146b68;
+    --bg-color: #000000;
+    --card-bg: #111111;
+    --text-main: #ffffff;
+    --text-muted: #a0a0a0;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    --border-color: #333333;
+    --btn-bg: rgba(27, 138, 133, 0.1);
+  }
+  
+  [data-theme="light"] {
+    --bg-color: #f4f7f6;
+    --card-bg: #ffffff;
+    --text-main: #2d3436;
+    --text-muted: #636e72;
+    --shadow: 0 10px 30px rgba(27, 138, 133, 0.1);
+    --border-color: #e1e8e7;
+    --btn-bg: rgba(27, 138, 133, 0.05);
+  }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px 15px;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.3s, color 0.3s;
+  }
+
+  [dir="rtl"] body {
+    font-family: 'Cairo', sans-serif;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .icon-btn {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+
+  /* Header & Logo */
+  header {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+  
+  .logo-wrapper {
+    margin-bottom: 0;
+  }
+
+  .logo {
+    width: 160px;
+    height: auto;
+    display: block;
+  }
+
+  .visit-btn {
+    background-color: var(--brand);
+    color: white;
+    text-decoration: none;
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: var(--shadow);
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    display: inline-block;
+  }
+  
+  .visit-btn:hover {
+    background-color: var(--brand-hover);
+    transform: translateY(-2px);
+  }
+
+  /* Main Controls Container */
+  .container {
+    width: 100%;
+    max-width: 500px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    transition: background-color 0.3s;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .controls button:last-child {
+    grid-column: span 2;
+  }
+
+  .btn {
+    background: var(--btn-bg);
+    border: 1px solid rgba(27, 138, 133, 0.2);
+    color: var(--brand);
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .btn:hover, .btn:active {
+    background: var(--brand);
+    color: white;
+  }
+
+  /* Map and Output */
+  #mapFrameWrap {
+    width: 100%;
+    height: 300px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #e9ecef;
+    position: relative;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+  }
+
+  iframe#osm-map {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+
+  #output {
+    width: 100%;
+    min-height: 60px;
+    padding: 15px;
+    background: var(--bg-color);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--text-main);
+    transition: background-color 0.3s, border-color 0.3s;
+  }
+
+  #output strong {
+    color: var(--brand);
+  }
+
+  /* Table styling for Nearby Places */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 0.85rem;
+  }
+  
+  th {
+    text-align: left;
+    padding: 8px;
+    border-bottom: 2px solid var(--brand);
+    color: var(--brand);
+  }
+  
+  [dir="rtl"] th { text-align: right; }
+
+  td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  td a {
+    color: var(--brand);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  
+  td a:hover { text-decoration: underline; }
+
+  /* Footer */
+  footer {
+    width: 100%;
+    max-width: 500px;
+    margin-top: 30px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  footer a {
+    color: var(--brand);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .loading-text {
+    display: inline-block;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { opacity: 0.6; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrapper">
+    <img class="logo" src="logo.png" alt="MFK Logo" style="width: 160px; height: auto; display: block;">
+  </div>
+</header>
+
+<div class="container">
+  <div class="controls">
+    <button class="btn" id="btnZip" data-i18n="btnZip">Find ZIP Code</button>
+    <button class="btn" id="btnAddress" data-i18n="btnAddress">Find Address</button>
+    <button class="btn" id="btnNearby" data-i18n="btnNearby">List Nearby Places</button>
+  </div>
+
+  <div id="mapFrameWrap">
+    <iframe id="osm-map" loading="lazy" allowfullscreen src="https://www.openstreetmap.org/export/embed.html?bbox=46.665,24.705,46.685,24.725&layer=mapnik&marker=24.7136,46.6753"></iframe>
+  </div>
+  
+  <div id="output" data-i18n="outputDefault">
+    Select an option above to find your location details.
+  </div>
+</div>
+
+<footer>
+  <div class="bottom-nav">
+    <button id="themeToggle" class="icon-btn">☀️ Light</button>
+    <button id="langToggle" class="icon-btn">🌐 العربية</button>
+  </div>
+  <a href="https://khan.linux-aios.com" target="_blank" class="visit-btn" style="margin-bottom: 25px;" data-i18n="visitBtn">Visit My Website</a>
+  <p data-i18n="footerText">Created to help you navigate efficiently.</p>
+</footer>
+
+<script>
+// --- State & Translations ---
+let currentLang = 'en';
+// Randomize initial theme
+let currentTheme = Math.random() > 0.5 ? 'dark' : 'light';
+document.documentElement.setAttribute('data-theme', currentTheme);
+
+const i18n = {
+  en: {
+    btnZip: "Find ZIP Code",
+    btnAddress: "Find Address",
+    btnNearby: "List Nearby Places",
+    outputDefault: "Select an option above to find your location details.",
+    footerText: "Created to help you navigate efficiently.",
+    visitBtn: "Visit My Website",
+    securityError: "<strong style='color:#ff5f56; font-size:1.1rem;'>Security Block Active 🛡️</strong><br><br>Modern browsers block location data from local files on your computer.<br><br><strong>How to fix:</strong> Drag and drop this folder into <strong>Netlify Drop</strong> to make it a real website. It will work instantly!",
+    loadingZip: "Locating ZIP Code...",
+    loadingAddr: "Locating accurate address...",
+    loadingNearby: "Scanning for nearby places...",
+    zipLabel: "ZIP Code",
+    addrLabel: "Address",
+    noPlaces: "No places found within 1km radius.",
+    place: "Place",
+    type: "Type",
+    dist: "Dist(m)",
+    themeLight: "☀️ Light",
+    themeDark: "🌙 Dark",
+    langToggle: "🌐 العربية",
+    errorGeneral: "Error:"
+  },
+  ar: {
+    btnZip: "الرمز البريدي",
+    btnAddress: "موقعي الحالي",
+    btnNearby: "الأماكن القريبة",
+    outputDefault: "حدد خيارًا أعلاه للعثور على تفاصيل موقعك.",
+    footerText: "تم إنشاؤه لمساعدتك على التنقل بكفاءة.",
+    visitBtn: "زيارة موقعي",
+    securityError: "<strong style='color:#ff5f56; font-size:1.1rem;'>حظر أمني نشط 🛡️</strong><br><br>تحظر المتصفحات الحديثة بيانات الموقع من الملفات المحلية.<br><br><strong>الحل:</strong> قم بتحميل هذا المجلد إلى <strong>Netlify Drop</strong> لجعلها تعمل!",
+    loadingZip: "جاري تحديد الرمز البريدي...",
+    loadingAddr: "جاري تحديد العنوان بدقة...",
+    loadingNearby: "جاري البحث عن الأماكن القريبة...",
+    zipLabel: "الرمز البريدي",
+    addrLabel: "العنوان",
+    noPlaces: "لم يتم العثور على أماكن في محيط 1 كم.",
+    place: "المكان",
+    type: "النوع",
+    dist: "المسافة (م)",
+    themeLight: "☀️ فاتح",
+    themeDark: "🌙 داكن",
+    langToggle: "🌐 English",
+    errorGeneral: "خطأ:"
+  }
+};
+
+// --- DOM Elements ---
+const output = document.getElementById('output');
+const osmMap = document.getElementById('osm-map');
+const btnZip = document.getElementById('btnZip');
+const btnAddress = document.getElementById('btnAddress');
+const btnNearby = document.getElementById('btnNearby');
+const themeToggle = document.getElementById('themeToggle');
+const langToggle = document.getElementById('langToggle');
+
+// --- Translation Logic ---
+function t(key) {
+  return i18n[currentLang][key] || key;
+}
+
+function updateUI() {
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+  
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+      el.placeholder = t(key);
+    } else {
+      el.innerHTML = t(key);
+    }
+  });
+
+  // Update Toggles
+  langToggle.innerText = t('langToggle');
+  themeToggle.innerText = currentTheme === 'dark' ? t('themeLight') : t('themeDark');
+}
+
+langToggle.addEventListener('click', () => {
+  currentLang = currentLang === 'en' ? 'ar' : 'en';
+  updateUI();
+});
+
+// --- Theme Logic ---
+themeToggle.addEventListener('click', () => {
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  themeToggle.innerText = currentTheme === 'dark' ? t('themeLight') : t('themeDark');
+});
+
+// --- App Logic ---
+function getLocation(){ 
+  return new Promise((resolve,reject)=>{
+    if(navigator.geolocation){ 
+      navigator.geolocation.getCurrentPosition(
+        pos=>resolve({lat:pos.coords.latitude, lon:pos.coords.longitude}), 
+        err=>{
+          console.warn("Location error, using fallback (Riyadh)");
+          resolve({lat: 24.7136, lon: 46.6753}); // Fallback to Riyadh
+        },
+        { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+      ); 
+    }
+    else {
+      resolve({lat: 24.7136, lon: 46.6753});
+    }
+  });
+}
+
+function showLoading(textKey) {
+  output.innerHTML = `<span class="loading-text">${t(textKey)}</span>`;
+}
+
+function showSecurityError() {
+  output.innerHTML = t('securityError');
+}
+
+async function getZip(){
+  try{
+    showLoading('loadingZip');
+    const loc = await getLocation();
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${loc.lat}&lon=${loc.lon}&format=json&accept-language=${currentLang}`);
+    if(!res.ok) throw new Error("Fetch failed");
+    const data = await res.json();
+    const zip = data.address && data.address.postcode ? data.address.postcode : t('noPlaces');
+    output.innerHTML = `<strong>${t('zipLabel')}:</strong> ${zip}`;
+    osmMap.src = `https://www.openstreetmap.org/export/embed.html?bbox=${loc.lon-0.01},${loc.lat-0.01},${loc.lon+0.01},${loc.lat+0.01}&layer=mapnik&marker=${loc.lat},${loc.lon}`;
+  }catch(err){ showSecurityError(); }
+}
+
+async function getAddress(){
+  try{
+    showLoading('loadingAddr');
+    const loc = await getLocation();
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${loc.lat}&lon=${loc.lon}&format=json&accept-language=${currentLang}`);
+    if(!res.ok) throw new Error("Fetch failed");
+    const data = await res.json();
+    const addr = data.display_name || t('noPlaces');
+    output.innerHTML = `<strong>${t('addrLabel')}:</strong><br>${addr}`;
+    osmMap.src = `https://www.openstreetmap.org/export/embed.html?bbox=${loc.lon-0.01},${loc.lat-0.01},${loc.lon+0.01},${loc.lat+0.01}&layer=mapnik&marker=${loc.lat},${loc.lon}`;
+  }catch(err){ showSecurityError(); }
+}
+
+function getDistance(lat1, lon1, lat2, lon2){
+  const R = 6371;
+  const dLat = (lat2-lat1)*Math.PI/180;
+  const dLon = (lon2-lon1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  const c = 2*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  return R*c;
+}
+
+async function listNearby(){
+  try{
+    showLoading('loadingNearby');
+    const loc = await getLocation();
+    osmMap.src = `https://www.openstreetmap.org/export/embed.html?bbox=${loc.lon-0.01},${loc.lat-0.01},${loc.lon+0.01},${loc.lat+0.01}&layer=mapnik&marker=${loc.lat},${loc.lon}`;
+    
+    const query = `[out:json];(node(around:1000,${loc.lat},${loc.lon})[amenity];way(around:1000,${loc.lat},${loc.lon})[amenity];);out center 20;`;
+    const res = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`);
+    if(!res.ok) throw new Error("Fetch failed");
+    const data = await res.json();
+    
+    if(!data.elements || data.elements.length===0){ 
+      output.innerHTML = `<strong>${t('noPlaces')}</strong>`; 
+      return; 
+    }
+    
+    let html = `<table><tr><th>${t('place')}</th><th>${t('type')}</th><th>${t('dist')}</th></tr>`;
+    data.elements.slice(0,10).forEach(el=>{
+      const lat = el.lat || (el.center && el.center.lat);
+      const lon = el.lon || (el.center && el.center.lon);
+      
+      // Get name based on current language if possible
+      let name = el.tags ? (currentLang === 'ar' && el.tags['name:ar'] ? el.tags['name:ar'] : (el.tags['name:en'] || el.tags.name)) : null;
+      if (!name) name = '---';
+      
+      const type = (el.tags && el.tags.amenity) ? el.tags.amenity.replace('_', ' ') : 'Unknown';
+      const dist = Math.round(getDistance(loc.lat, loc.lon, lat, lon)*1000);
+      const link = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=18/${lat}/${lon}`;
+      
+      html += `<tr>
+        <td><a href="${link}" target="_blank">${name.length > 25 ? name.substring(0,25)+'...' : name}</a></td>
+        <td style="text-transform: capitalize;">${type}</td>
+        <td>${dist}</td>
+      </tr>`;
+    });
+    html += `</table>`;
+    output.innerHTML = html;
+  }catch(err){ showSecurityError(); }
+}
+
+btnZip.addEventListener('click', getZip);
+btnAddress.addEventListener('click', getAddress);
+btnNearby.addEventListener('click', listNearby);
+
+// Initialize UI
+updateUI();
+</script>
+</body>
+</html>
